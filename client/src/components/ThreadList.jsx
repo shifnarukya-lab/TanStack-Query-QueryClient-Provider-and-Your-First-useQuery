@@ -1,50 +1,33 @@
-// ─────────────────────────────────────────────────────────────
-// TODO (2/2): Replace this hand-rolled fetching with TanStack Query.
-//
-// Requirements (the auto-grader checks these):
-//   • import { useQuery } from "@tanstack/react-query"
-//   • Remove ALL useState and useEffect used for data fetching.
-//   • Call: useQuery({ queryKey: ["threads"], queryFn: getThreads })
-//       - pass the function REFERENCE getThreads, NOT getThreads()
-//   • Render three states:
-//       - a loading indicator while isPending is true
-//       - an error message while isError is true
-//       - one list item per thread when data is available
-//
-// Example shape:
-//   const { data, isPending, isError, error } = useQuery({
-//     queryKey: ["threads"],
-//     queryFn: getThreads,
-//   });
-//   if (isPending) return <p>Loading…</p>;
-//   if (isError)   return <p>Error: {error.message}</p>;
-//   return <ul>{data.map((t) => <li key={t.id}>{t.title}</li>)}</ul>;
-// ─────────────────────────────────────────────────────────────
-import { useState, useEffect } from "react";
-import { getThreads } from "../services/threads.service";
+import { useQuery } from "@tanstack/react-query";
+import { getThreads } from "../services/threads.service"; // Adjust relative path if required
 
 export default function ThreadList() {
-  const [threads, setThreads] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
+  // Call useQuery with queryKey array and queryFn function reference
+  const {
+    data: threads,
+    isPending,
+    isError,
+    error,
+  } = useQuery({
+    queryKey: ["threads"],
+    queryFn: getThreads, // CRITICAL: Reference 'getThreads', NOT execution 'getThreads()'
+  });
 
-  useEffect(() => {
-    getThreads()
-      .then(setThreads)
-      .catch(setError)
-      .finally(() => setLoading(false));
-  }, []);
+  // State 1: Render loading state
+  if (isPending) {
+    return <p>Loading threads...</p>;
+  }
 
-  if (loading) return <p>Loading threads…</p>;
-  if (error) return <p className="err">Error: {error.message}</p>;
+  // State 2: Render error state
+  if (isError) {
+    return <p>Error loading threads: {error.message}</p>;
+  }
 
+  // State 3: Render data state
   return (
-    <ul className="threads">
-      {threads.map((t) => (
-        <li className="card" key={t.id}>
-          <h3>{t.title}</h3>
-          <p>{t.body}</p>
-        </li>
+    <ul>
+      {threads.map((thread) => (
+        <li key={thread.id}>{thread.title}</li>
       ))}
     </ul>
   );
